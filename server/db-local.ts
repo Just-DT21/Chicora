@@ -440,7 +440,7 @@ export function computeQuote(lines: { product: Product; quantity: number }[]): B
 export async function quoteItems(items: { productId: string; quantity: number }[]): Promise<BookingQuote> {
   const database = await load()
   const lines = (items || []).map((item) => {
-    const product = database.products.find((p) => p.id === item.productId)
+    const product = database.products.find((p) => p.id === item.productId && p.is_published)
     if (!product) throw new HttpError(404, 'One of those products no longer exists.')
     return { product: decorate(database, product), quantity: item.quantity }
   })

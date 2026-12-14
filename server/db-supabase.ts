@@ -326,7 +326,7 @@ export async function deleteProduct(id: string): Promise<void> {
 export async function quoteItems(items: { productId: string; quantity: number }[]): Promise<BookingQuote> {
   const ids = Array.from(new Set((items || []).map((item) => String(item.productId || '')).filter(isUuid)))
   if (ids.length === 0) throw new HttpError(404, 'One of those products no longer exists.')
-  const { data, error } = await db().from('products').select(PRODUCT_SELECT).in('id', ids)
+  const { data, error } = await db().from('products').select(PRODUCT_SELECT).in('id', ids).eq('is_published', true)
   if (error) mapDbError(error)
   const byId = new Map((data || []).map((row) => [String(row.id), toProduct(row)]))
   const lines = (items || []).map((item) => {

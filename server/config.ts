@@ -67,7 +67,7 @@ if (IS_PROD && !process.env.SESSION_SECRET) {
 export const ADMIN_ACCESS_CODE = process.env.ADMIN_ACCESS_CODE || 'chicora'
 
 if (IS_PROD && ADMIN_ACCESS_CODE === 'chicora') {
-  console.warn('[chicora] ADMIN_ACCESS_CODE is still the prototype value "chicora". Change it before launch.')
+  throw new Error('[chicora] Set a non-default ADMIN_ACCESS_CODE before starting in production.')
 }
 
 // --- Supabase ---------------------------------------------------------------
