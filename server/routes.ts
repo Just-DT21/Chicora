@@ -105,21 +105,6 @@ function detectImage(buffer: Buffer): { ext: 'png' | 'jpg' | 'webp'; mime: strin
   return null
 }
 
-function extensionForMime(mime: string) {
-  switch (mime) {
-    case 'image/png':
-      return 'png'
-    case 'image/webp':
-      return 'webp'
-    case 'image/gif':
-      return 'gif'
-    case 'image/svg+xml':
-      return 'svg'
-    default:
-      return 'jpg'
-  }
-}
-
 const productUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024, files: 6 },
@@ -230,12 +215,16 @@ export function registerRoutes(app: Express) {
 
   app.post('/api/quote', sameOrigin, async (req, res) => {
     const items = Array.isArray(req.body?.items) ? req.body.items : []
-    if (items.length === 0) throw new HttpError(400, 'Choose at least one gift.')
+    if (items.length === 0 || items.length > 10) throw new HttpError(400, 'Choose between 1 and 10 gifts.')
     const quote = await quoteItems(
-      items.map((item: { productId: string; quantity: number }) => ({
-        productId: String(item.productId || ''),
-        quantity: Number(item.quantity) || 1,
-      })),
+      items.map((item: { productId: string; quantity: number }) => {
+        const productId = String(item?.productId || '')
+        const quantity = Number(item?.quantity)
+        if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+          throw new HttpError(400, 'Quantities must be whole numbers between 1 and 10.')
+        }
+        return { productId, quantity }
+      }),
     )
     res.json({ quote })
   })
@@ -444,8 +433,13 @@ export function registerRoutes(app: Express) {
     const files = (req.files as Express.Multer.File[] | undefined) || []
     if (files.length === 0) throw new HttpError(400, 'Choose at least one image.')
     const urls: string[] = []
-    for (const file of files) {
-      urls.push(await uploadProductImage(file.buffer, extensionForMime(file.mimetype)))
+    const images = files.map((file) => {
+      const detected = detectImage(file.buffer)
+      if (!detected) throw new HttpError(400, 'Product images must be PNG, JPEG or WebP.')
+      return { buffer: file.buffer, ext: detected.ext }
+    })
+    for (const image of images) {
+      urls.push(await uploadProductImage(image.buffer, image.ext))
     }
     res.status(201).json({ urls })
   })

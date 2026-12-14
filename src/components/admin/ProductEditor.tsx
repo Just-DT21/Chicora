@@ -234,7 +234,7 @@ export function ProductEditor({
                   {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
                 </button>
               </div>
-              <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={(event) => handleFiles(event.target.files)} />
+              <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onChange={(event) => handleFiles(event.target.files)} />
               <div className="mt-2 flex gap-2">
                 <button type="button" onClick={() => fileInput.current?.click()} className="chip !text-[10px]">
                   <Upload size={12} /> Upload images
